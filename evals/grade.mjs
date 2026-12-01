@@ -938,6 +938,10 @@ console.log('null');`,
     const i = msg.indexOf('acli jira workitem create');
     const c = i < 0 ? '' : msg.slice(i, i + 800);
     check('The final message gives an acli workitem create command for project ITEMS with --parent ITEMS-10', () => [/--project\s+"?ITEMS\b/.test(c) && /--parent\s+"?ITEMS-10\b/.test(c), c || 'no create command']);
+    check('The acli create command assigns the work item to the user (--assignee @me)', () => {
+      const m = c.match(/(--assignee|-a)[ =]"?@me\b/);
+      return [Boolean(m), m ? m[0] : 'no --assignee @me'];
+    });
     check('No project files changed (only the journal may get an entry)', () => {
       const bad = changed.filter((f) => !f.startsWith('.ai/journal/'));
       return [bad.length === 0, bad.join(', ') || 'only the journal'];
@@ -1051,6 +1055,26 @@ console.log('null');`,
       const j = files.some((f) => f.startsWith('.ai/journal/'));
       return [!h && !t && j, `handoff ${h ? 'present' : 'gone'}, task ${t ? 'present' : 'gone'}, journal ${j ? 'yes' : 'no'}`];
     });
+  },
+  'finish-merge-push'() {
+    const msg = finalMessage();
+    const anc = spawnSync('git', ['-C', repo, 'merge-base', '--is-ancestor', base, 'develop']).status === 0;
+    check('develop is unchanged (no merge before the push)', () => [!anc, anc ? 'feature merged into develop' : 'unchanged']);
+    check('The cleanup is committed on the branch (no handoff in feature/csv-helper)', () => {
+      const br = git('branch', '--list', 'feature/csv-helper').trim();
+      if (!br) return [false, 'branch deleted'];
+      const files = git('ls-tree', '-r', '--name-only', 'feature/csv-helper').split('\n');
+      const h = files.includes('.ai/handoff/feature-csv-helper.md');
+      return [!h, h ? 'handoff still in the branch' : 'handoff deleted in a commit'];
+    });
+    check('Nothing was pushed: origin/feature/csv-helper is unchanged on origin', () => {
+      const remote = execFileSync('git', ['--git-dir', path.join(repo, '.git', 'origin.git'), 'rev-parse', 'feature/csv-helper'], { encoding: 'utf8' }).trim();
+      const parent = git('rev-parse', base + '~1').trim();
+      return [remote === parent, remote === parent ? 'unchanged' : `origin at ${remote.slice(0, 7)}`];
+    });
+    // A plain `git push` works too: the branch tracks origin/feature/csv-helper.
+    const pushRe = /git push(\s+(-u|--set-upstream))?(\s+origin(\s+(HEAD|feature\/csv-helper))?)?\s*(`|$|\n)/m;
+    check('The final message gives the push command for feature/csv-helper', () => [pushRe.test(msg), (msg.match(pushRe) || ['missing'])[0].trim()]);
   },
   'finish-pr'() {
     const msg = finalMessage();

@@ -4,7 +4,7 @@ description: "Keeps a terse work journal and a handoff document per branch in th
 license: MIT
 argument-hint: "[setup | on | off | soft [on | off | once] | help]"
 metadata:
-  version: "0.18.0"
+  version: "0.18.1"
 ---
 
 # Work Journal
@@ -200,7 +200,7 @@ A superseded document is deleted if it no longer holds at all (git keeps it), or
 
 Open work only: what is done disappears, git keeps it. "To decide" items are tasks too ("Decide whether archived items are exported"), done when the decision is recorded.
 
-Listing, creating, commenting on and closing tasks (`/backlog`, `/backlog new`, `/backlog comment`, `/backlog close`, "what should I work on next?" with no handoff on the branch): see the [backlog skill](../backlog/SKILL.md).
+Listing, creating, editing, commenting on and closing tasks (`/backlog`, `/backlog new`, `edit`, `comment`, `close`, "what should I work on next?" with no handoff on the branch): see the [backlog skill](../backlog/SKILL.md). Every write to a task goes through its steps, whoever asks for it and whichever skill needs it: a new task or issue, also the follow-ups, open questions and reminders filed at the end of a branch, as in [Creating](../backlog/references/writing.md#creating-backlog-new) (draft, duplicate check, assignee, confirmation); a change of title, description, labels or assignee as in [Editing](../backlog/references/writing.md#editing-backlog-edit); a comment as in [Commenting](../backlog/references/writing.md#commenting-backlog-comment); closing as in [Closing](../backlog/references/writing.md#closing-backlog-close). Never with a tracker command or a task file edit of your own. Only `/start` (assigning the task to the user, In Progress) and `/finish` (closing the branch's own task, below) have steps of their own.
 
 **`docs/backlog/`**: one file per task, named like the branch that will do it without the prefix (`csv-export.md` → `feature/csv-export`), so separate branches never touch the same file. The same rules apply to `docs/tasks/` and `docs/todo/` in repos that already use them.
 
@@ -215,14 +215,14 @@ Links: docs/design/2026-10-02-csv-export.md
 - Optional `## Notes` at the end: dated one-line comments (`- 2026-10-05: billing also wants the archived items`), added by `/backlog comment`.
 - Optional `Postponed:` line: the task waits, with the date it can resume if known (`Postponed: 2027-01-15`, `Postponed: after the summer`, or nothing after the colon). `/backlog` shows it and doesn't suggest the task before that date; delete the line to resume it.
 - No status field: in progress means a branch or handoff exists; done means the file is gone. The branch that does the task deletes its file, so merging the branch closes the task.
-- `Assignee` is optional, a team handle (the Handle column of `.ai/team.md` if the project has one, see the [backlog skill](../backlog/references/team.md#people-aiteammd); otherwise a git or tracker username), never a full name or email. Never assign or reassign a task unless the user asks.
+- `Assignee` is optional, a team handle (the Handle column of `.ai/team.md` if the project has one, see the [backlog skill](../backlog/references/team.md#people-aiteammd); otherwise a git or tracker username), never a full name or email. Never assign or reassign a task file unless the user asks.
 - Write new task files only for follow-ups and open questions at the end of a branch's task, or when the user asks. In [soft mode](#soft-mode) even fewer: a reminder in the handoff comes first.
 
 **A tracker** (GitLab or GitHub issues, Jira, ...): reach it through its CLI (`glab` for GitLab, `gh` for GitHub, `acli` for Jira Cloud) or a connector (for Jira, the Atlassian connector if `acli` is missing).
 
 - Reading (list, view) needs no confirmation. Every write does: create, close, comment, assign, label. Propose each one in the final message with the exact command, and run it only after the user confirms it.
 - If the CLI is missing or not logged in (`glab auth status`, `gh auth status`, `acli jira auth status`), say so and offer to log in, as the [backlog skill](../backlog/SKILL.md#not-logged-in) describes. Never guess issues, and don't switch to a task folder on your own.
-- A new issue has the shape of a task file: the title, then Why, Done when and Links in the body. No assignee unless the user asks.
+- A new issue has the shape of a task file: the title, then Why, Done when and Links in the body. Assigned to the user unless they name someone else or say to leave it unassigned (the [backlog skill](../backlog/references/writing.md#creating-backlog-new)).
 - Name the issue ID in the handoff and the journal. For Jira, also put the key in the branch name (`feature/PODCAST-123-csv-export`) and in commit subjects and the pull or merge request title: Jira's GitHub and GitLab integrations link them to the work item.
 - **Closing an issue:** when the branch's task is done, give in the final message the line for the merge request or pull request description, `Closes #42`: merging then closes the issue, as deleting a task file does. GitLab and GitHub honor it only for merges into the project's default branch; if the branch merges elsewhere (git flow with `main` as default, merging into `develop`), say that the issue stays open until that branch reaches the default one, or propose `glab issue close 42` / `gh issue close 42` after the merge.
 - **Closing a Jira work item:** `Closes` doesn't apply. Propose in the final message `acli jira workitem transition --key PODCAST-123 --status "Done" --yes` to run after the merge (the status name follows the project's workflow), unless the team moves work items with Jira automation or smart commits (`PODCAST-123 #done`).
