@@ -47,7 +47,7 @@ The git checks (the first six below) run in one command, from the repo: `sh <thi
   - rules the project sets for its docs (in `AGENTS.md` or `CLAUDE.md`) hold.
 
   Name each gap with the file where it belongs.
-- **What must last:** decisions and dead ends moved where people look, follow-ups and open questions filed as tasks, deliberate shortcuts in `.ai/debt.md` if project-phase is in use (work-journal, [When the branch's task is done](../work-journal/SKILL.md#when-the-branchs-task-is-done)). In [soft mode](../work-journal/SKILL.md#soft-mode) follow-ups and open questions are not filed on their own: they are closed one by one like reminders.
+- **What must last:** decisions and dead ends moved where people look, follow-ups and open questions filed as tasks (created as in `/backlog new`), deliberate shortcuts in `.ai/debt.md` if project-phase is in use (work-journal, [When the branch's task is done](../work-journal/SKILL.md#when-the-branchs-task-is-done)). In [soft mode](../work-journal/SKILL.md#soft-mode) follow-ups and open questions are not filed on their own: they are closed one by one like reminders.
 
 **Updating and resolving**, after the user's yes, never on your own:
 

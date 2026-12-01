@@ -111,7 +111,7 @@ Write the handoff before you need it: on long tasks the agent also rewrites it a
 Start each piece of work with `/start <task or name>`, which opens its branch and handoff, stop it in between with `/pause`, and end it with `/finish merge` (or `merge-request`, `pull-request`; `/finish help` lists them), which checks that it is done and documented before merging. When nothing is left for the agent on a branch, it says so and suggests `/finish` instead of leaving a stale handoff. `/finish` (or the agent, if you close the task without it) then closes the loop:
 
 1. Decisions and dead ends that matter beyond the branch go to code comments or the design decisions.
-2. The branch's task file is deleted (merging the branch closes the task); follow-ups and open questions become new tasks.
+2. The branch's task file is deleted (merging the branch closes the task); follow-ups and open questions become new tasks, created like `/backlog new` ones (draft, duplicate check, assignee, your confirmation for issues).
 3. The handoff is deleted, and a journal entry says what was done and moved.
 
 ## Soft mode
