@@ -6,14 +6,15 @@ Part of the [backlog skill](../SKILL.md): read when the user creates, edits, ass
 
 In the work-journal skill's [soft mode](../../work-journal/SKILL.md#soft-mode), a task for the user themselves that fits in the work of the current branch gets one question first: a reminder in the handoff instead? Create the task if they prefer it, and always when it is for someone else, can't be done before the branch finishes, or the branch is the development or default one.
 
-1. **Draft** from the user's words and the conversation, in the task file shape: a title, `Why:`, `Done when:`, optionally `Links:`. Don't invent a reason or a done condition: if one is missing, ask for it in the same message as the draft, or leave a `?` and say so. No assignee unless the user names one; for someone other than the user, see [Tasks for someone else](#tasks-for-someone-else).
+1. **Draft** from the user's words and the conversation, in the task file shape: a title, `Why:`, `Done when:`, optionally `Links:`. Don't invent a reason or a done condition: if one is missing, ask for it in the same message as the draft, or leave a `?` and say so. Assignee: the person the user names; if they name nobody, the user themselves in a tracker, unless they say to leave it unassigned (a task file gets no `Assignee:` unless the user names one). Show the assignee in the draft. For someone other than the user, see [Tasks for someone else](#tasks-for-someone-else).
 2. **Check for duplicates** in the open tasks (titles only); if one looks the same, say so and ask before creating another.
 3. **Create:**
    - Folder: write `<folder>/<name>.md` in the folder the block names, `<name>` being the branch that will do it without its prefix (`csv-export`). Don't create a branch for it.
-   - GitLab: `glab issue create --title "<title>" --description-file - --yes`, with the body on stdin (a heredoc), so quotes and line breaks survive. Add `--assignee <handle>` only if the user named one.
-   - GitHub: `gh issue create --title "<title>" --body-file -`, same body on stdin.
-   - Jira: `acli jira workitem create --project <KEY> --type Task --summary "<title>" --description "$(cat <<'EOF' ... EOF)" --json`. Use another type only if the user names one; if the project requires more fields, show the error and ask.
+   - GitLab: `glab issue create --title "<title>" --description-file - --yes --assignee <handle>`, with the body on stdin (a heredoc), so quotes and line breaks survive; the user's handle is `glab api user --jq .username`.
+   - GitHub: `gh issue create --title "<title>" --body-file - --assignee <login>`, same body on stdin; `@me` for the user.
+   - Jira: `acli jira workitem create --project <KEY> --type Task --summary "<title>" --description "$(cat <<'EOF' ... EOF)" --assignee <account ID> --json`; `@me` for the user. Use another type only if the user names one; if the project requires more fields, show the error and ask.
    - Another tracker: its connector.
+   - Leave out `--assignee` only when the user said to leave the task unassigned.
    - A fixed filter in the `Tasks:` line goes on the new task too: a parent with `--parent` (`acli`, `gh`) or `--epic` (`glab`), a label with `--label`.
 4. **Report** the file name, or the issue number or key and URL from the command output.
 

@@ -4,7 +4,7 @@ description: "Finishes the work on the current branch. It checks that everything
 license: MIT
 argument-hint: "<merge | merge-request | mr | pull-request | pr | help> [instructions]"
 metadata:
-  version: "0.9.2"
+  version: "0.10.0"
 ---
 
 # Finish
@@ -68,6 +68,7 @@ Then remove the agent worktrees of step 1 that hold nothing left, and those the 
 
 ### `merge`
 
+- **Push first** if the branch is on `origin` and `origin/<branch>` lacks some of its commits (`git rev-list --count origin/<branch>..<branch>` above 0, the commit of step 2 included): git refuses to delete a branch whose remote copy is missing its commits. Before merging, give the user `git push origin <branch>` and wait until they say it is pushed; never push yourself. If they'd rather not, merge anyway, and report that the local branch stays.
 - git flow: `GIT_MERGE_AUTOEDIT=no git flow feature finish <name>` (merges into the development branch, deletes the branch).
 - Otherwise: `git switch <base>`, `git merge --no-ff <branch>`, then `git branch -d <branch>`: only the local branch, only once merged, never `-D` and never the remote one.
 - If the base is the default branch (`main`, `master`), ask once before merging: many teams protect it and review there; mention `/finish pr` or `mr`.
