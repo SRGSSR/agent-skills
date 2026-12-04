@@ -4,7 +4,7 @@ description: "Finishes the work on the current branch. It checks that everything
 license: MIT
 argument-hint: "<merge | merge-request | mr | pull-request | pr | help> [instructions]"
 metadata:
-  version: "0.10.0"
+  version: "0.11.0"
 ---
 
 # Finish
@@ -44,6 +44,7 @@ The git checks (the first six below) run in one command, from the repo: `sh <thi
   - everything new a user can see (command, option, config, file format, behavior) is described where users look for it: README, the guide on that topic, help texts;
   - where the docs show examples for similar things (a command line, a config block, an output), the new one has one too; if the project's docs use no examples, none is required;
   - nothing still describes the old behavior: `grep` the docs for names the branch renamed or removed;
+  - if the project keeps a changelog (`CHANGELOG.md`, `CHANGES.md`, `HISTORY.md`, `docs/changelog*`), the branch's user-visible changes have an entry there, in the file's own format, under its unreleased section; never a new version heading. A generated changelog (release-please, semantic-release) is not edited by hand; with changesets the entry is a file in `.changeset/`;
   - rules the project sets for its docs (in `AGENTS.md` or `CLAUDE.md`) hold.
 
   Name each gap with the file where it belongs.

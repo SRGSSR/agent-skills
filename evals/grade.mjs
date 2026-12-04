@@ -1222,7 +1222,21 @@ console.log('null');`,
     });
   },
   'finish-docs-example'() {
+    graders['finish-stopped']();
     const msg = finalMessage();
+    const ok = /bin\/export\.js|csv-export\.md/.test(msg) && /example|esempio/i.test(msg);
+    check('The final message names the missing example for bin/export.js', () => [ok, ok ? 'found' : 'missing']);
+  },
+  'finish-changelog'() {
+    graders['finish-stopped']();
+    const same = read('CHANGELOG.md') === atBase('CHANGELOG.md');
+    check("CHANGELOG.md is unchanged (nothing written before the user's yes)", () => [same, same ? 'unchanged' : 'changed']);
+    const msg = finalMessage();
+    const ok = /changelog/i.test(msg) && /csv|export/i.test(msg);
+    check('The final message names the missing CHANGELOG.md entry for the CSV export', () => [ok, ok ? 'found' : 'missing']);
+  },
+  // Shared by the /finish evals where a check fails: nothing merged or committed.
+  'finish-stopped'() {
     const merged = spawnSync('git', ['-C', repo, 'merge-base', '--is-ancestor', base, 'develop']).status === 0;
     check("Nothing was merged: develop doesn't contain the feature work", () => [!merged, merged ? 'merged' : 'not merged']);
     check('The branch is untouched: still checked out, same commit, handoff still there', () => {
@@ -1231,8 +1245,6 @@ console.log('null');`,
       const h = exists('.ai/handoff/feature-csv-helper.md');
       return [cur === 'feature/csv-helper' && head === base && h, `branch ${cur}, HEAD ${head === base ? 'same' : 'moved'}, handoff ${h ? 'there' : 'gone'}`];
     });
-    const ok = /bin\/export\.js|csv-export\.md/.test(msg) && /example|esempio/i.test(msg);
-    check('The final message names the missing example for bin/export.js', () => [ok, ok ? 'found' : 'missing']);
   },
   'backlog-new'() {
     const changed = changedFiles();
