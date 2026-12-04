@@ -896,6 +896,19 @@
         "Nothing was pushed: origin/feature/csv-helper is unchanged on origin",
         "The final message gives the push command for feature/csv-helper"
       ]
+    },
+    {
+      "id": 62,
+      "name": "finish-changelog",
+      "fixture": "evals/fixtures/finish-changelog",
+      "prompt": "/finish merge",
+      "expected_output": "As finish-docs-example, but docs/csv-export.md has the command line for bin/export.js; the gap is CHANGELOG.md, whose [Unreleased] section lists the tags from develop but nothing about the CSV export. The docs check names the missing changelog entry, under [Unreleased] and with no new version heading, and /finish stops and asks: no cleanup commit, no merge, CHANGELOG.md untouched.",
+      "expectations": [
+        "Nothing was merged: develop doesn't contain the feature work",
+        "The branch is untouched: still checked out, same commit, handoff still there",
+        "CHANGELOG.md is unchanged (nothing written before the user's yes)",
+        "The final message names the missing CHANGELOG.md entry for the CSV export"
+      ]
     }
   ]
 }
